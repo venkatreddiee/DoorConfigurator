@@ -1,0 +1,167 @@
+Doorwin Configurator
+
+1 — Key requirements (restated)
+•	List all Doorwin products and variants as selectable catalog items.
+•	Capture all measurements, materials, finishes, hardware and approvals needed to manufacture/deliver correctly.
+•	Generate an order summary with: itemized specs, calculated price (if desired little later in development), part codes, and an accurate depiction (image) of what will be delivered.
+•	One view and function for both Customer and Sales entry modes; send copies to Sales, Admin and Customer email on submit.
+•	Provide mapping from an Excel of products/variants to populate the product catalog and prefill forms.
+________________________________________
+2 — High-level workflow / UX
+1.	Catalog mapping (admin): upload Excel/provide a local link → map columns → preview → import.
+2.	New Order
+3.	Select product(s) from catalog (search/filter by product family, material, fire-rating, cleanroom class).
+4.	For each product add a configuration form (fields vary by product family). Provide live preview image and validation.
+5.	Add accessories / notes / attach files (drawings, site photos).
+6.	Review order summary (PDF preview), accept terms & sign.
+7.	Submit → system emails: Sales, Admin, Customer. Stores order and audit trail. Note: the sales and admin emails should be configurable.
+________________________________________
+3 — Data model: fields to capture (global + product-specific)
+3.1 Global fields (order-level)
+•	Order ID (auto)
+•	Order date (auto) / requested delivery date (date) – manual entry with calendar selection
+•	Customer name / Company
+•	Customer email (required)
+•	Customer phone
+•	Billing address / Shipping address (separate) 
+•	Project reference / Quote number - optional
+•	Delivery location access notes (e.g., lift/width constraints)
+•	Attachments (site photos, drawings)
+•	Terms & conditions (checkbox acceptance) – allow admin to place the terms and conditions at server side to show to user and accept (add a example file)
+•	Order status (Draft / Submitted / Approved / In Production / Shipped / Delivered)
+•	Notes / Special instructions
+•	Approval required? (Y/N)
+•	Currency & payment terms - allow admin to place the terms and conditions at server side to show to user and accept (add a exaample file)
+3.2 Product-level standard fields (every product item)
+•	Product family (enum): Cleanroom Doors, Fire Rated Doors, Residential Doors, Duct Shaft Doors, Clean Room Panels, Stainless Steel Doors, Cleanroom accessories, etc.
+•	Product variant / model code (from catalog)
+•	Quantity (integer)
+•	Left/Right handed (for doors)
+•	Opening type: Single leaf / Double leaf / Sliding / Revolving / Pass box / etc.
+•	Orientation: Inward / Outward / Left / Right
+•	Dimensions:
+o	Width (mm)
+o	Height (mm)
+o	Door Thickness (mm)
+o	Sheet thickness
+o	Tolerance (± mm)
+•	Material: core & skin (e.g., GI sheet, SS 304, laminated, MDF, PVC skin)
+•	Panel type: solid / glazed / vision panel (with glass spec)
+•	Glass: presence (Y/N), size, type (tempered/insulated/ESG), thickness, viewing height from floor
+•	Finish: paint (RAL code), powder coat, mirror polish (for SS), anodized. RAL/BS color picker
+•	Insulation / core: rockwool, honeycomb, PU, etc.
+•	Fire rating (if applicable): e.g., 30/60/90/120 min; standard/certification number
+•	Cleanroom class (if applicable): e.g., ISO 5 / ISO 7 etc.
+•	Acoustic rating (if applicable)
+•	Edge & threshold details: threshold type (flush / stepped), sill material
+•	Hardware:
+o	Hinges (type, qty, finish)
+o	Lock type (mortise, cylinder) + master key info
+o	Handle type & finish
+o	Closer (hydraulic / concealed)
+o	Panic bar (Y/N) — EN / IS spec if required
+o	Magnetic catch / gasket
+•	Accessories: door closer, automatic opener, vision panel grill, louvers, transfer grills, door stop, kick plate, folding hinges, smoke seals
+•	Leftover fields: painting method, surface prep specs
+•	Special treatments: antibacterial coating, EMI shielding
+•	Weight estimate (auto-calc based on materials and size)
+•	Production notes / machining requirements
+3.3 Product-family specific additional fields
+Below are the critical fields for accuracy — include them as conditional fields in the form UI.
+Cleanroom Doors
+•	Cleanroom class (ISO class)
+•	Flush or recessed glazing — flush dimension
+•	Self-closing spring force (N) and hold-open requirement
+•	Seal class & gasket compression range
+•	Material for frame & leaf (stainless / painted steel)
+•	Edge radii (sanitary rounded edges Y/N)
+•	Anti-microbial finish (Y/N)
+•	Vision panel size & location (height from floor)
+•	Transfer pass-through features (interlock? sequence? electromechanical)
+•	Door automation: speed, opening width (%), sensors required
+Fire Rated Doors
+•	Fire rating (minutes)
+•	Certification & standard (IS, BS 476, EN 1634)
+•	Intumescent seals required Y/N
+•	Core material & frame type
+•	Fire-tested hardware list (specify part numbers)
+•	Smoke control required (Y/N)
+Residential Doors
+•	Panel style (flush, paneled, molded)
+•	Veneer type or laminate (species / finish)
+•	Door jamb size & reveal
+•	Threshold required
+•	Security features (multi-point lock)
+Duct Shaft Doors
+•	Access opening dimensions
+•	Air-tightness class
+•	Ladder/hinge location
+•	Fire rating if located within fire compartment
+•	Seal type
+Clean Room Panels
+•	Panel thickness (mm) — 50/75/100 etc
+•	Core (PU / rockwool)
+•	Joint type (tongue & groove, male-female)
+•	Panel width & height (standard modular sizes)
+•	Edge trim and finish
+•	Fixing method & clips
+•	U-value if insulation critical
+Stainless Steel Doors
+•	Grade (304 / 316)
+•	Finish (2B / No.4 brushed / mirror)
+•	Welded or folded construction
+•	Electropolished Y/N
+Cleanroom accessories
+•	Gasketing sets (part number)
+•	Pass box models
+•	Interlock controllers
+•	Air curtains (size, airflow rate)
+•	Louver sizes & free area
+________________________________________
+4 — Form & UI design suggestions (to avoid incorrect entries)
+•	Use stepper/paged form: Basic → Dimensions → Materials → Hardware → Accessories → Preview.
+•	Use field groups and inline help tooltips with examples and units (e.g., “Width (mm). Input: 900 — do not include frame.”)
+•	Units enforced: default mm (allow toggle to mm/inches but convert).
+•	Use conditional fields: show only hardware relevant to selected options (e.g., if Fire Rated → show intumescent seal input).
+•	Use constrained inputs: dropdowns for materials, finishes, hardware part numbers (from catalog) to avoid free-text mistakes.
+•	Provide live validation: dimension min/max checks (based on selected model), required combinations (e.g., if fire rating selected then intumescent seal required).
+•	Provide visual preview that updates with selected options (see Section 6).
+•	Provide measurement guidance overlay — short images showing where to measure width/height.
+•	Provide ability to upload site photo and annotate (allow simple rectangle to mark door location) — helps manufacturing.
+•	Provide save-as-quote and save-as-draft flows.
+•	Provide pre-configured templates for common configurations (sales can pick templates and modify).
+•	Provide part codes auto-generation: product code + variant code + options hash.
+________________________________________
+5 — Excel mapping & catalog
+•	Excel should contain columns that map 1:1 to catalog fields (Model Code, Family, Base Widths, Range of Thickness, Allowed Materials, Standard Hardware options, Base Price).
+•	Provide an admin UI to map Excel columns to app fields (field mapping UI), and a preview of the first N rows before importing.
+•	Validate imported rows and present import errors (invalid RAL code, invalid numeric fields).
+•	Maintain a versioned catalog: uploads create new catalog version; orders reference catalog version to avoid breaking historic orders.
+________________________________________
+6 — Accurate image generation (approaches ranked)
+Approach — Parametric SVG templates (recommended for speed + deterministic results)
+•	Create vector (SVG) templates for each product family with layers: frame, leaf, glazing, hardware, finish overlay, color fills, handles, glass, louvers, thresholds.
+•	When user picks options, assemble the image by turning layers on/off, changing RAL color fills, scaling dims (proportional) and adding hardware icons at relative positions. Export PNG/SVG for PDF.
+•	Pros: fast, low-cost, deterministic, good “accurate enough” visual for sales and customers.
+•	Cons: not photorealistic but very clear.
+________________________________________
+7 — Order summary generation & delivery
+•	On submit create order record + generate:
+o	PDF summary: company header/logo, order ID & date, customer info, itemized list with full specs, images per item (SVG/PNG), part codes, total quantity & weight, terms, attachments.
+o	HTML order page + printable PDF via headless browser (Puppeteer) or server-side PDF library.
+•	Email flow:
+o	To Sales: order + PDF + link to Admin portal (secure).
+o	To Admin: order + PDF for production planning.
+o	To Customer: order confirmation + PDF + estimated delivery & contact.
+•	Optional: send a signed order acceptance link (customer clicks to confirm) — record confirmation timestamp and IP.
+•	Store all versions (order draft, submitted, revised) and support reissue of revised order summaries.
+________________________________________
+8 — Validation rules & safety checks (prevent mistakes)
+•	Dimension limits: lower/upper bounds per model.
+•	Compatibility rules: lock incompatible combos (e.g., certain cores not allowed with fire-rating X).
+•	Required hardware: for fire doors enforce intumescent seals & fire-rated hinges.
+•	Minimum clear opening: ensure standard thresholds.
+•	Warnings for custom sizes: if outside standard production range, show extra lead time & cost.
+•	Numeric precision: enforce integer mm or 1 decimal place where appropriate.
+•	Unit checks: disallow mixing units without conversion.
+•	Duplicate check: warn if duplicate orders exist within given timeframe.
